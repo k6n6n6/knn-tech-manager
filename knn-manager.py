@@ -1,0 +1,219 @@
+#DATOS:
+
+clientes = []
+equipos = []
+
+
+#FUNCIONES PARA CLIENTES:
+
+def agregar_cliente():
+    id_cliente = len(clientes) + 1
+    nombre = input("Nombre del cliente: ")
+    telefono = input("Telefono: ")
+    correo = input("Correo: ")
+
+    cliente = {
+        "ID": id_cliente,
+        "Nombre": nombre,
+        "Telefono": telefono,
+        "Correo": correo
+    }
+
+    clientes.append(cliente)
+    print("Cliente agregado correctamente")
+
+
+def listar_clientes():
+    if  len(clientes) == 0:
+        print("No hay clientes registrados")
+        return
+
+    print("\nLISTA DE CLIENTES:\n")
+
+    for cliente in clientes:
+        print(f"ID: {cliente['ID']}")
+        print(f"Nombre: {cliente['Nombre']}")
+        print(f"Telefono: {cliente['Telefono']}")
+        print(f"Correo: {cliente['Correo']}")
+        print("-" * 30)
+
+
+def buscar_cliente():
+    if len(clientes) == 0:
+        print("No hay clientes registrados")
+        return
+
+    dato = input("Ingrese ID, nombre, telefono o correo: ").strip()
+    if not dato:
+        print("Debe ingresar un dato para buscar")
+        return
+
+    dato = dato.casefold()
+    resultados = [
+        cliente
+        for cliente in clientes
+        if any(
+            dato in str(cliente[campo]).casefold()
+            for campo in ("ID", "Nombre", "Telefono", "Correo")
+        )
+    ]
+
+    if not resultados:
+        print("No se encontraron clientes")
+        return
+
+    print("\nRESULTADOS DE BUSQUEDA\n")
+    for cliente in resultados:
+        print(f"ID: {cliente['ID']}")
+        print(f"Nombre: {cliente['Nombre']}")
+        print(f"Telefono: {cliente['Telefono']}")
+        print(f"Correo: {cliente['Correo']}")
+        print("-" * 30)
+
+
+#FUNCIONES PARA EQUIPOS:
+
+def agregar_equipo():
+    if not clientes:
+        print("Primero debes registrar un cliente")
+        return
+
+    try:
+        id_cliente = int(input("ID del cliente: "))
+    except ValueError:
+        print("El ID debe ser un número")
+        return
+
+    nombre_cliente = None
+
+    for cliente in clientes:
+        if cliente["ID"] == id_cliente:
+            nombre_cliente = cliente["Nombre"]
+            break
+
+    if nombre_cliente is None:
+        print("Cliente no existe")
+        return
+
+    id_equipo = len(equipos) + 1
+    nombre = input("Nombre del equipo: ")
+    marca = input("Marca: ")
+    modelo = input("Modelo: ")
+    fecha_ingreso = input("Fecha de ingreso (YYYY-MM-DD): ")
+    observaciones = input("Observaciones: ")
+
+
+    equipo = {
+        "ID_cliente": id_cliente,
+        "ID_equipo": id_equipo,
+        "Nombre": nombre,
+        "Marca": marca,
+        "Modelo": modelo,
+        "Fecha de ingreso": fecha_ingreso,
+        "Observaciones": observaciones,
+        "Estado": "ingresado"
+    }
+
+    equipos.append(equipo)
+    print(f"Equipo agregado correctamente para: {nombre_cliente}")
+   
+
+def cambiar_estado_equipo():
+    if not equipos:
+        print("No hay equipos registrados")
+        return
+
+    try:
+        id_equipo = int(input("ID del equipo: "))
+    except ValueError:
+        print("El ID debe ser un número")
+        return
+
+    equipo_encontrado = None
+
+    for equipo in equipos:
+        if equipo["ID_equipo"] == id_equipo:
+            equipo_encontrado = equipo
+            break
+
+    if equipo_encontrado is None:
+        print("No existe un equipo con ese ID")
+        return
+
+    estados = {
+        "1": "Evaluado",
+        "2": "Finalizado",
+        "3": "Entregado"
+    }
+
+    print("Selecciona el nuevo estado:")
+    print("1. Evaluado")
+    print("2. Finalizado")
+    print("3. Entregado")
+
+    opcion_estado = input("Opción: ").strip()
+
+    if opcion_estado not in estados:
+        print("Opción inválida")
+        return
+
+    equipo_encontrado["Estado"] = estados[opcion_estado]
+    print(
+        f"Estado del equipo {id_equipo} actualizado a "
+        f"{equipo_encontrado['Estado']}"
+    )
+
+
+def listar_equipos():
+    if len(equipos) == 0:
+        print("No hay equipos registrados")
+        return
+
+    print("\nLISTA DE EQUIPOS\n")
+
+    for equipo in equipos:
+        print(f"ID del cliente: {equipo['ID_cliente']}")
+        print(f"ID: {equipo['ID_equipo']}")
+        print(f"Nombre: {equipo['Nombre']}")
+        print(f"Marca: {equipo['Marca']}")
+        print(f"Modelo: {equipo['Modelo']}")
+        print(f"Fecha de ingreso: {equipo['Fecha de ingreso']}")
+        print(f"Observaciones: {equipo['Observaciones']}")
+        print(f"Estado: {equipo['Estado']}")
+        print("-" * 30)
+
+
+#MENU PRINCIPAL:
+
+while True:
+    print("\n====== knn. TECH MANAGER ======")
+    print("1. Agregar cliente")
+    print("2. Listar clientes")
+    print("3. Buscar cliente")
+    print("4. Agregar equipo")
+    print("5. Listar equipos")
+    print("6. Cambiar estado de un equipo")
+    print("7. Salir")
+
+    opcion = input("Seleccione una opcion: ")
+
+    if opcion == "1":
+        agregar_cliente()
+    elif opcion == "2":
+        listar_clientes()
+    elif opcion == "3":
+        buscar_cliente()
+    elif opcion == "4":
+        agregar_equipo()
+    elif opcion == "5":
+        listar_equipos()
+    elif opcion == "6":
+        cambiar_estado_equipo()
+    elif opcion == "7":
+        print("Hasta luego")
+        break
+    else:
+        print("Opcion invalida, intente de nuevo")
+
+
+
