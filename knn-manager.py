@@ -142,7 +142,6 @@ def agregar_equipo():
     observaciones = input("Observaciones: ")
     fecha_ingreso = datetime.now().strftime("%d/%m/%Y-%H:%M")
 
-
     equipo = {
         "id_cliente": id_cliente,
         "id_equipo": id_equipo,
@@ -235,6 +234,51 @@ def listar_equipos():
         print("-" * 30)
 
 
+def buscar_equipo():
+    if not equipos:
+        print("No hay equipos registrados")
+        return
+
+    dato = input("Ingrese ID del equipo, nombre, marca o modelo: ").strip()
+
+    if not dato:
+        print("Debe ingresar un dato para buscar")
+        return
+
+    dato = dato.casefold()
+
+    resultados = [
+        equipo
+        for equipo in equipos
+        if any(
+            dato in str(equipo[campo]).casefold()
+            for campo in ("id_equipo", "nombre", "marca", "modelo", "estado")
+        )
+    ]
+
+    if not resultados:
+        print("No se encontraron equipos")
+        return
+
+    print("\nRESULTADOS DE BUSQUEDA\n")
+    for equipo in resultados:
+        nombre_cliente = "Desconocido"
+        for cliente in clientes:
+            if cliente["id"] == equipo["id_cliente"]:
+                nombre_cliente = cliente["nombre"]
+                break
+
+        print(f"ID del cliente: {equipo['id_cliente']} - {nombre_cliente}")
+        print(f"ID del equipo: {equipo['id_equipo']}")
+        print(f"Nombre del equipo: {equipo['nombre']}")
+        print(f"Marca: {equipo['marca']}")
+        print(f"Modelo: {equipo['modelo']}")
+        print(f"Fecha de ingreso: {equipo['fecha_ingreso']}")
+        print(f"Observaciones: {equipo['observaciones']}")
+        print(f"Estado: {equipo['estado']}")
+        print("-" * 30)
+
+
 #MENU PRINCIPAL:
 
 cargar_datos()
@@ -246,8 +290,9 @@ while True:
     print("3. Buscar cliente")
     print("4. Agregar equipo")
     print("5. Listar equipos")
-    print("6. Cambiar estado de un equipo")
-    print("7. Salir")
+    print("6. Buscar equipo")
+    print("7. Cambiar estado de un equipo")
+    print("8. Salir")
 
     opcion = input("Seleccione una opcion: ")
 
@@ -262,8 +307,10 @@ while True:
     elif opcion == "5":
         listar_equipos()
     elif opcion == "6":
-        cambiar_estado_equipo()
+        buscar_equipo()
     elif opcion == "7":
+        cambiar_estado_equipo()
+    elif opcion == "8":
         print("Hasta luego")
         break
     else:
