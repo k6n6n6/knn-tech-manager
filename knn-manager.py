@@ -1,4 +1,34 @@
 from datetime import datetime
+import json
+
+
+
+#PERSISTENCIA:
+
+def guardar_datos():
+    with open("clientes.json", "w", encoding="utf-8") as archivo:
+        json.dump(clientes, archivo, indent=4, ensure_ascii=False)
+
+    with open("equipos.json", "w", encoding="utf-8") as archivo:
+        json.dump(equipos, archivo, indent=4, ensure_ascii=False)
+
+
+def cargar_datos():
+    global clientes
+    global equipos
+
+    try:
+        with open("clientes.json", "r", encoding="utf-8") as archivo:
+            clientes = json.load(archivo)
+    except FileNotFoundError:
+        clientes = []
+
+    try:
+        with open("equipos.json", "r", encoding="utf-8") as archivo:
+            equipos = json.load(archivo)
+    except FileNotFoundError:
+        equipos = []
+
 
 #DATOS:
 
@@ -26,6 +56,7 @@ def agregar_cliente():
     }
 
     clientes.append(cliente)
+    guardar_datos()
     print("Cliente agregado correctamente")
 
 
@@ -124,6 +155,7 @@ def agregar_equipo():
     }
 
     equipos.append(equipo)
+    guardar_datos()
     print(f"Equipo agregado correctamente para: {nombre_cliente}")
    
 
@@ -171,6 +203,7 @@ def cambiar_estado_equipo():
         return
 
     equipo_encontrado["estado"] = estados[opcion_estado]
+    guardar_datos()
     print(
         f"Estado del equipo {id_equipo} actualizado a "
         f"{equipo_encontrado['estado']}"
@@ -203,6 +236,8 @@ def listar_equipos():
 
 
 #MENU PRINCIPAL:
+
+cargar_datos()
 
 while True:
     print("\n====== knn. TECH MANAGER ======")
