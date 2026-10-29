@@ -9,7 +9,11 @@ equipos = []
 #FUNCIONES PARA CLIENTES:
 
 def agregar_cliente():
-    id_cliente = len(clientes) + 1
+    if clientes:
+        id_cliente = max(cliente["id"] for cliente in clientes) + 1
+    else:
+        id_cliente = 1
+
     nombre = input("Nombre del cliente: ")
     telefono = input("Telefono: ")
     correo = input("Correo: ")
@@ -87,7 +91,6 @@ def agregar_equipo():
         return
 
     nombre_cliente = None
-
     for cliente in clientes:
         if cliente["id"] == id_cliente:
             nombre_cliente = cliente["nombre"]
@@ -97,7 +100,11 @@ def agregar_equipo():
         print("Cliente no existe")
         return
 
-    id_equipo = len(equipos) + 1
+    if equipos:
+        id_equipo = max(equipo["id_equipo"] for equipo in equipos) + 1
+    else:
+        id_equipo = 1
+
     nombre = input("Nombre del equipo: ")
     marca = input("Marca: ")
     modelo = input("Modelo: ")
