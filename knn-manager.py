@@ -13,10 +13,10 @@ def agregar_cliente():
     correo = input("Correo: ")
 
     cliente = {
-        "ID": id_cliente,
-        "Nombre": nombre,
-        "Telefono": telefono,
-        "Correo": correo
+        "id": id_cliente,
+        "nombre": nombre,
+        "telefono": telefono,
+        "correo": correo
     }
 
     clientes.append(cliente)
@@ -31,10 +31,10 @@ def listar_clientes():
     print("\nLISTA DE CLIENTES:\n")
 
     for cliente in clientes:
-        print(f"ID: {cliente['ID']}")
-        print(f"Nombre: {cliente['Nombre']}")
-        print(f"Telefono: {cliente['Telefono']}")
-        print(f"Correo: {cliente['Correo']}")
+        print(f"ID: {cliente['id']}")
+        print(f"Nombre: {cliente['nombre']}")
+        print(f"Telefono: {cliente['telefono']}")
+        print(f"Correo: {cliente['correo']}")
         print("-" * 30)
 
 
@@ -54,7 +54,7 @@ def buscar_cliente():
         for cliente in clientes
         if any(
             dato in str(cliente[campo]).casefold()
-            for campo in ("ID", "Nombre", "Telefono", "Correo")
+            for campo in ("id", "nombre", "telefono", "correo")
         )
     ]
 
@@ -64,10 +64,10 @@ def buscar_cliente():
 
     print("\nRESULTADOS DE BUSQUEDA\n")
     for cliente in resultados:
-        print(f"ID: {cliente['ID']}")
-        print(f"Nombre: {cliente['Nombre']}")
-        print(f"Telefono: {cliente['Telefono']}")
-        print(f"Correo: {cliente['Correo']}")
+        print(f"ID: {cliente['id']}")
+        print(f"Nombre: {cliente['nombre']}")
+        print(f"Telefono: {cliente['telefono']}")
+        print(f"Correo: {cliente['correo']}")
         print("-" * 30)
 
 
@@ -87,8 +87,8 @@ def agregar_equipo():
     nombre_cliente = None
 
     for cliente in clientes:
-        if cliente["ID"] == id_cliente:
-            nombre_cliente = cliente["Nombre"]
+        if cliente["id"] == id_cliente:
+            nombre_cliente = cliente["nombre"]
             break
 
     if nombre_cliente is None:
@@ -104,14 +104,14 @@ def agregar_equipo():
 
 
     equipo = {
-        "ID_cliente": id_cliente,
-        "ID_equipo": id_equipo,
-        "Nombre": nombre,
-        "Marca": marca,
-        "Modelo": modelo,
-        "Fecha de ingreso": fecha_ingreso,
-        "Observaciones": observaciones,
-        "Estado": "ingresado"
+        "id_cliente": id_cliente,
+        "id_equipo": id_equipo,
+        "nombre": nombre,
+        "marca": marca,
+        "modelo": modelo,
+        "fecha_ingreso": fecha_ingreso,
+        "observaciones": observaciones,
+        "estado": "Ingresado"
     }
 
     equipos.append(equipo)
@@ -132,7 +132,7 @@ def cambiar_estado_equipo():
     equipo_encontrado = None
 
     for equipo in equipos:
-        if equipo["ID_equipo"] == id_equipo:
+        if equipo["id_equipo"] == id_equipo:
             equipo_encontrado = equipo
             break
 
@@ -157,10 +157,10 @@ def cambiar_estado_equipo():
         print("Opción inválida")
         return
 
-    equipo_encontrado["Estado"] = estados[opcion_estado]
+    equipo_encontrado["estado"] = estados[opcion_estado]
     print(
         f"Estado del equipo {id_equipo} actualizado a "
-        f"{equipo_encontrado['Estado']}"
+        f"{equipo_encontrado['estado']}"
     )
 
 
@@ -172,14 +172,20 @@ def listar_equipos():
     print("\nLISTA DE EQUIPOS\n")
 
     for equipo in equipos:
-        print(f"ID del cliente: {equipo['ID_cliente']}")
-        print(f"ID: {equipo['ID_equipo']}")
-        print(f"Nombre: {equipo['Nombre']}")
-        print(f"Marca: {equipo['Marca']}")
-        print(f"Modelo: {equipo['Modelo']}")
-        print(f"Fecha de ingreso: {equipo['Fecha de ingreso']}")
-        print(f"Observaciones: {equipo['Observaciones']}")
-        print(f"Estado: {equipo['Estado']}")
+        nombre_cliente = "Desconocido"
+        for cliente in clientes:
+            if cliente["id"] == equipo["id_cliente"]:
+                nombre_cliente = cliente["nombre"]
+                break
+
+        print(f"ID del cliente: {equipo['id_cliente']} - {nombre_cliente}")
+        print(f"ID del equipo: {equipo['id_equipo']}")
+        print(f"Nombre del equipo: {equipo['nombre']}")
+        print(f"Marca: {equipo['marca']}")
+        print(f"Modelo: {equipo['modelo']}")
+        print(f"Fecha de ingreso: {equipo['fecha_ingreso']}")
+        print(f"Observaciones: {equipo['observaciones']}")
+        print(f"Estado: {equipo['estado']}")
         print("-" * 30)
 
 
