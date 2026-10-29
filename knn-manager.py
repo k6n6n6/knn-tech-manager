@@ -1,3 +1,5 @@
+from datetime import datetime
+
 #DATOS:
 
 clientes = []
@@ -99,8 +101,8 @@ def agregar_equipo():
     nombre = input("Nombre del equipo: ")
     marca = input("Marca: ")
     modelo = input("Modelo: ")
-    fecha_ingreso = input("Fecha de ingreso (YYYY-MM-DD): ")
     observaciones = input("Observaciones: ")
+    fecha_ingreso = datetime.now().strftime("%d/%m/%Y-%H:%M")
 
 
     equipo = {
@@ -224,6 +226,5 @@ while True:
         break
     else:
         print("Opcion invalida, intente de nuevo")
-
 
 
