@@ -36,6 +36,46 @@ clientes = []
 equipos = []
 
 
+#DASHBOARD:
+
+def dashboard_resumen():
+    print("\n======DASHBOARD RESUMEN======\n")
+    print(f"Clientes Registrados: {len(clientes)}")
+    print(f"Equipos Registrados: {len(equipos)}")
+
+    ingresados = 0
+    evaluados = 0
+    espera = 0
+    reparando = 0
+    finalizados = 0
+    entregados = 0
+
+    for equipo in equipos:
+        estado = equipo.get("estado", "").casefold()
+        if estado == "ingresado":
+            ingresados += 1
+        elif estado == "evaluado":
+            evaluados += 1
+        elif estado == "espera":
+            espera += 1
+        elif estado == "reparando":
+            reparando += 1
+        elif estado == "finalizado":
+            finalizados += 1
+        elif estado == "entregado":
+            entregados += 1
+
+    print("\n===ESTADO DE EQUIPOS===\n")
+    print(f"Equipos Ingresados: {ingresados}")
+    print(f"Equipos Evaluados: {evaluados}")
+    print(f"Equipos en Espera: {espera}")
+    print(f"Equipos en Reparación: {reparando}")
+    print(f"Equipos Finalizados: {finalizados}")
+    print(f"Equipos Entregados: {entregados}")
+
+
+
+
 #FUNCIONES PARA CLIENTES:
 
 def agregar_cliente():
@@ -106,6 +146,14 @@ def buscar_cliente():
         print(f"Telefono: {cliente['telefono']}")
         print(f"Correo: {cliente['correo']}")
         print("-" * 30)
+
+
+def obtener_nombre_cliente(id_cliente):
+    for cliente in clientes:
+        if cliente["id"] == id_cliente:
+            return cliente["nombre"]
+
+    return "Desconocido"
 
 
 #FUNCIONES PARA EQUIPOS:
@@ -217,12 +265,7 @@ def listar_equipos():
     print("\nLISTA DE EQUIPOS\n")
 
     for equipo in equipos:
-        nombre_cliente = "Desconocido"
-        for cliente in clientes:
-            if cliente["id"] == equipo["id_cliente"]:
-                nombre_cliente = cliente["nombre"]
-                break
-
+        nombre_cliente = obtener_nombre_cliente(equipo["id_cliente"])
         print(f"ID del cliente: {equipo['id_cliente']} - {nombre_cliente}")
         print(f"ID del equipo: {equipo['id_equipo']}")
         print(f"Nombre del equipo: {equipo['nombre']}")
@@ -262,12 +305,7 @@ def buscar_equipo():
 
     print("\nRESULTADOS DE BUSQUEDA\n")
     for equipo in resultados:
-        nombre_cliente = "Desconocido"
-        for cliente in clientes:
-            if cliente["id"] == equipo["id_cliente"]:
-                nombre_cliente = cliente["nombre"]
-                break
-
+        nombre_cliente = obtener_nombre_cliente(equipo["id_cliente"])
         print(f"ID del cliente: {equipo['id_cliente']} - {nombre_cliente}")
         print(f"ID del equipo: {equipo['id_equipo']}")
         print(f"Nombre del equipo: {equipo['nombre']}")
@@ -315,5 +353,4 @@ while True:
         break
     else:
         print("Opcion invalida, intente de nuevo")
-
 
