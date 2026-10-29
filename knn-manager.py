@@ -183,8 +183,12 @@ def agregar_equipo():
     marca = input("Marca: ")
     modelo = input("Modelo: ")
     fecha_ingreso = datetime.now().strftime("%d/%m/%Y-%H:%M")
-    observaciones = input("Observaciones: ")
+    observaciones_inicial = input("Observaciones: ").strip()
 
+    bitacora = []
+    if obserevaciones_inicial:
+        bitacora.append(f"{fecha_ingreso} - {observaciones_inicial}")
+    
     equipo = {
         "id_cliente": id_cliente,
         "id_equipo": id_equipo,
@@ -192,9 +196,7 @@ def agregar_equipo():
         "marca": marca,
         "modelo": modelo,
         "fecha_ingreso": fecha_ingreso,
-        "bitacora": [
-            f"{fecha_ingreso} - {observaciones}"
-        ],
+        "bitacora": bitacora,
         "estado": "Ingresado"
     }
 
@@ -202,6 +204,44 @@ def agregar_equipo():
     guardar_datos()
     print(f"Equipo agregado correctamente para: {nombre_cliente}")
    
+
+
+def agregar_observacion():
+    if not equipos:
+        print("No hay equipos registrados")
+        return
+
+    try:
+        id_equipo = int(input("ID del equipo: "))
+    except ValueError:
+        print("El ID debe ser un número")
+        return
+
+    equipo_encontrado = None
+
+    for equipo in equipos:
+        if equipo["id_equipo"] == id_equipo:
+            equipo_encontrado = equipo
+            break
+
+    if equipo_encontrado is None:
+        print("No existe un equipo con ese ID")
+        return
+
+    observacion = input("Ingrese la observación: ").strip()
+    if not observacion:
+        print("Debe ingresar una observación")
+        return
+    
+    fecha_observacion = datetime.now().strftime("%d/%m/%Y-%H:%M")
+    equipo_encontrado.setdefault("bitacora", []).append({
+        "fecha": fecha_observacion,
+        "observacion":  - observacion
+    })
+
+    guardar_datos()
+    print(f"Observación agregada al equipo {id_equipo} correctamente")
+
 
 def cambiar_estado_equipo():
     if not equipos:
@@ -272,7 +312,9 @@ def listar_equipos():
         print(f"Marca: {equipo['marca']}")
         print(f"Modelo: {equipo['modelo']}")
         print(f"Fecha de ingreso: {equipo['fecha_ingreso']}")
-        print(f"Observaciones: {equipo['observaciones']}")
+        print("Bitácora:")
+        for entrada in equipo.get("bitacora", []):
+            print(f"  {entrada['fecha']} - {entrada['observacion']}")
         print(f"Estado: {equipo['estado']}")
         print("-" * 30)
 
@@ -315,8 +357,47 @@ def buscar_equipo():
         print(f"Marca: {equipo['marca']}")
         print(f"Modelo: {equipo['modelo']}")
         print(f"Fecha de ingreso: {equipo['fecha_ingreso']}")
-        print(f"Observaciones: {equipo['observaciones']}")
+        print("Bitácora:")
+        for entrada in equipo.get("bitacora", []):
+            print(f"  {entrada['fecha']} - {entrada['observacion']}")
         print(f"Estado: {equipo['estado']}")
+        print("-" * 30)
+
+
+
+def ver_bitacora():
+    if not equipos:
+        print("No hay equipos registrados")
+        return
+
+    try:
+        id_equipo = int(input("ID del equipo: "))
+    except ValueError:
+        print("El ID debe ser un número")
+        return
+
+    equipo_encontrado = None
+
+    for equipo in equipos:
+        if equipo["id_equipo"] == id_equipo:
+            equipo_encontrado = equipo
+            break
+
+    if equipo_encontrado is None:
+        print("No existe un equipo con ese ID")
+        return
+
+    bitacora = equipo_encontrado.get("bitacora", [])
+
+    print(f"\n======Bitácora del equipo {id_equipo}======:\n")
+
+    if not bitacora:
+        print("Este equipo todavia no tiene observaciones.")
+        return
+
+    for entrada in bitacora:
+        print(f"Fecha: {entrada['fecha']}")
+        print(f"Observación: {entrada['observacion']}")
         print("-" * 30)
 
 
@@ -332,9 +413,11 @@ while True:
     print("4. Agregar equipo")
     print("5. Listar equipos")
     print("6. Buscar equipo")
-    print("7. Cambiar estado de un equipo")
-    print("8. Ver Resumen")
-    print("9. Salir")
+    print("7. Ver bitácora")
+    print("8. Agregar observación a un equipo")
+    print("9. Cambiar estado de un equipo")
+    print("10. Ver Resumen")
+    print("11. Salir")
 
     opcion = input("Seleccione una opcion: ")
 
@@ -351,9 +434,9 @@ while True:
     elif opcion == "6":
         buscar_equipo()
     elif opcion == "7":
-        cambiar_estado_equipo()
+        ver_bitacora()
     elif opcion == "8":
-        dashboard_resumen()
+        agregar_observacion()
     elif opcion == "9":
         print("Hasta luego")
         break
