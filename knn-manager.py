@@ -153,7 +153,7 @@ def obtener_nombre_cliente(id_cliente):
         if cliente["id"] == id_cliente:
             return cliente["nombre"]
 
-    return "Desconocido"
+    return None
 
 
 #FUNCIONES PARA EQUIPOS:
@@ -169,12 +169,7 @@ def agregar_equipo():
         print("El ID debe ser un número")
         return
 
-    nombre_cliente = None
-    for cliente in clientes:
-        if cliente["id"] == id_cliente:
-            nombre_cliente = cliente["nombre"]
-            break
-
+    nombre_cliente = obtener_nombre_cliente(id_cliente)
     if nombre_cliente is None:
         print("Cliente no existe")
         return
@@ -187,8 +182,8 @@ def agregar_equipo():
     nombre = input("Nombre del equipo: ")
     marca = input("Marca: ")
     modelo = input("Modelo: ")
-    observaciones = input("Observaciones: ")
     fecha_ingreso = datetime.now().strftime("%d/%m/%Y-%H:%M")
+    observaciones = input("Observaciones: ")
 
     equipo = {
         "id_cliente": id_cliente,
@@ -197,7 +192,9 @@ def agregar_equipo():
         "marca": marca,
         "modelo": modelo,
         "fecha_ingreso": fecha_ingreso,
-        "observaciones": observaciones,
+        "bitacora": [
+            f"{fecha_ingreso} - {observaciones}"
+        ],
         "estado": "Ingresado"
     }
 
@@ -266,6 +263,9 @@ def listar_equipos():
 
     for equipo in equipos:
         nombre_cliente = obtener_nombre_cliente(equipo["id_cliente"])
+        if nombre_cliente is None:
+            nombre_cliente = "Desconocido"
+
         print(f"ID del cliente: {equipo['id_cliente']} - {nombre_cliente}")
         print(f"ID del equipo: {equipo['id_equipo']}")
         print(f"Nombre del equipo: {equipo['nombre']}")
@@ -306,6 +306,9 @@ def buscar_equipo():
     print("\nRESULTADOS DE BUSQUEDA\n")
     for equipo in resultados:
         nombre_cliente = obtener_nombre_cliente(equipo["id_cliente"])
+        if nombre_cliente is None:
+            nombre_cliente = "Desconocido"
+            
         print(f"ID del cliente: {equipo['id_cliente']} - {nombre_cliente}")
         print(f"ID del equipo: {equipo['id_equipo']}")
         print(f"Nombre del equipo: {equipo['nombre']}")
@@ -330,7 +333,8 @@ while True:
     print("5. Listar equipos")
     print("6. Buscar equipo")
     print("7. Cambiar estado de un equipo")
-    print("8. Salir")
+    print("8. Ver Resumen")
+    print("9. Salir")
 
     opcion = input("Seleccione una opcion: ")
 
@@ -349,6 +353,8 @@ while True:
     elif opcion == "7":
         cambiar_estado_equipo()
     elif opcion == "8":
+        dashboard_resumen()
+    elif opcion == "9":
         print("Hasta luego")
         break
     else:
