@@ -142,14 +142,18 @@ def cambiar_estado_equipo():
 
     estados = {
         "1": "Evaluado",
-        "2": "Finalizado",
-        "3": "Entregado"
+        "2": "Espera",
+        "3": "Reparando",
+        "4": "Finalizado",
+        "5": "Entregado"
     }
 
     print("Selecciona el nuevo estado:")
     print("1. Evaluado")
-    print("2. Finalizado")
-    print("3. Entregado")
+    print("2. Espera")
+    print("3. Reparando")
+    print("4. Finalizado")
+    print("5. Entregado")
 
     opcion_estado = input("Opción: ").strip()
 
