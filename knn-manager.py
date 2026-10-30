@@ -186,8 +186,11 @@ def agregar_equipo():
     observaciones_inicial = input("Observaciones: ").strip()
 
     bitacora = []
-    if obserevaciones_inicial:
-        bitacora.append(f"{fecha_ingreso} - {observaciones_inicial}")
+    if observaciones_inicial:
+        bitacora.append({
+            "fecha": fecha_ingreso,
+            "observacion": observaciones_inicial
+        })
     
     equipo = {
         "id_cliente": id_cliente,
@@ -236,7 +239,7 @@ def agregar_observacion():
     fecha_observacion = datetime.now().strftime("%d/%m/%Y-%H:%M")
     equipo_encontrado.setdefault("bitacora", []).append({
         "fecha": fecha_observacion,
-        "observacion":  - observacion
+        "observacion": observacion
     })
 
     guardar_datos()
@@ -286,12 +289,21 @@ def cambiar_estado_equipo():
         print("Opción inválida")
         return
 
-    equipo_encontrado["estado"] = estados[opcion_estado]
+    estado_anterior = equipo_encontrado["estado"]
+    nuevo_estado = estados[opcion_estado]
+
+    if nuevo_estado == estado_anterior:
+        print("El equipo ya se encuentra en ese estado")
+        return
+
+    equipo_encontrado["estado"] = nuevo_estado
+    equipo_encontrado.setdefault("bitacora", []).append({
+        "fecha": datetime.now().strftime("%d/%m/%Y-%H:%M"),
+        "observacion": f"Estado cambiado de {estado_anterior} a {nuevo_estado}"
+    })
+
     guardar_datos()
-    print(
-        f"Estado del equipo {id_equipo} actualizado a "
-        f"{equipo_encontrado['estado']}"
-    )
+    print(f"Estado del equipo {id_equipo} actualizado a {nuevo_estado}")
 
 
 def listar_equipos():
@@ -438,6 +450,10 @@ while True:
     elif opcion == "8":
         agregar_observacion()
     elif opcion == "9":
+        cambiar_estado_equipo()
+    elif opcion == "10":
+        dashboard_resumen()
+    elif opcion == "11":
         print("Hasta luego")
         break
     else:

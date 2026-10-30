@@ -1,0 +1,38 @@
+[
+    {
+        "id": 1,
+        "nombre": "Valentina Rojas",
+        "telefono": "555-0101",
+        "correo": "valentina.rojas@example.test"
+    },
+    {
+        "id": 2,
+        "nombre": "Mateo Silva",
+        "telefono": "555-0102",
+        "correo": "mateo.silva@example.test"
+    },
+    {
+        "id": 3,
+        "nombre": "Camila Torres",
+        "telefono": "555-0103",
+        "correo": "camila.torres@example.test"
+    },
+    {
+        "id": 4,
+        "nombre": "Benjamín Fuentes",
+        "telefono": "555-0104",
+        "correo": "benjamin.fuentes@example.test"
+    },
+    {
+        "id": 5,
+        "nombre": "Antonia Vega",
+        "telefono": "555-0105",
+        "correo": "antonia.vega@example.test"
+    },
+    {
+        "id": 6,
+        "nombre": "Diego Muñoz",
+        "telefono": "555-0106",
+        "correo": "diego.munoz@example.test"
+    }
+]
