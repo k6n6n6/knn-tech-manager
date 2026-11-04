@@ -208,6 +208,12 @@ def agregar_equipo():
     print(f"Equipo agregado correctamente para: {nombre_cliente}")
    
 
+def buscar_equipo_por_id(id_equipo):
+    for equipo in equipos:
+        if equipo["id_equipo"] == id_equipo:
+            return equipo
+    return None
+
 
 def agregar_observacion():
     if not equipos:
@@ -220,14 +226,8 @@ def agregar_observacion():
         print("El ID debe ser un número")
         return
 
-    equipo_encontrado = None
-
-    for equipo in equipos:
-        if equipo["id_equipo"] == id_equipo:
-            equipo_encontrado = equipo
-            break
-
-    if equipo_encontrado is None:
+    equipo = buscar_equipo_por_id(id_equipo)
+    if equipo is None:
         print("No existe un equipo con ese ID")
         return
 
@@ -237,7 +237,7 @@ def agregar_observacion():
         return
     
     fecha_observacion = datetime.now().strftime("%d/%m/%Y-%H:%M")
-    equipo_encontrado.setdefault("bitacora", []).append({
+    equipo.setdefault("bitacora", []).append({
         "fecha": fecha_observacion,
         "observacion": observacion
     })
@@ -257,14 +257,8 @@ def cambiar_estado_equipo():
         print("El ID debe ser un número")
         return
 
-    equipo_encontrado = None
-
-    for equipo in equipos:
-        if equipo["id_equipo"] == id_equipo:
-            equipo_encontrado = equipo
-            break
-
-    if equipo_encontrado is None:
+    equipo = buscar_equipo_por_id(id_equipo)
+    if equipo is None:
         print("No existe un equipo con ese ID")
         return
 
@@ -289,15 +283,15 @@ def cambiar_estado_equipo():
         print("Opción inválida")
         return
 
-    estado_anterior = equipo_encontrado["estado"]
+    estado_anterior = equipo["estado"]
     nuevo_estado = estados[opcion_estado]
 
     if nuevo_estado == estado_anterior:
         print("El equipo ya se encuentra en ese estado")
         return
 
-    equipo_encontrado["estado"] = nuevo_estado
-    equipo_encontrado.setdefault("bitacora", []).append({
+    equipo["estado"] = nuevo_estado
+    equipo.setdefault("bitacora", []).append({
         "fecha": datetime.now().strftime("%d/%m/%Y-%H:%M"),
         "observacion": f"Estado cambiado de {estado_anterior} a {nuevo_estado}"
     })
@@ -376,7 +370,6 @@ def buscar_equipo():
         print("-" * 30)
 
 
-
 def ver_bitacora():
     if not equipos:
         print("No hay equipos registrados")
@@ -388,18 +381,12 @@ def ver_bitacora():
         print("El ID debe ser un número")
         return
 
-    equipo_encontrado = None
-
-    for equipo in equipos:
-        if equipo["id_equipo"] == id_equipo:
-            equipo_encontrado = equipo
-            break
-
-    if equipo_encontrado is None:
+    equipo = buscar_equipo_por_id(id_equipo)
+    if equipo is None:
         print("No existe un equipo con ese ID")
         return
 
-    bitacora = equipo_encontrado.get("bitacora", [])
+    bitacora = equipo.get("bitacora", [])
 
     print(f"\n======Bitácora del equipo {id_equipo}======:\n")
 
