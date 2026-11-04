@@ -45,37 +45,19 @@ def dashboard_resumen():
     print(f"Clientes Registrados: {len(clientes)}")
     print(f"Equipos Registrados: {len(equipos)}")
 
-    ingresados = 0
-    evaluados = 0
-    espera = 0
-    reparando = 0
-    finalizados = 0
-    entregados = 0
+    conteo = {}
+
+    for estado in ESTADOS:
+        conteo[estado] = 0
 
     for equipo in equipos:
-        estado = equipo.get("estado", "").casefold()
-        if estado == "ingresado":
-            ingresados += 1
-        elif estado == "evaluado":
-            evaluados += 1
-        elif estado == "espera":
-            espera += 1
-        elif estado == "reparando":
-            reparando += 1
-        elif estado == "finalizado":
-            finalizados += 1
-        elif estado == "entregado":
-            entregados += 1
+        estado = equipo["estado"]
+        conteo[estado] += 1
 
     print("\n===ESTADO DE EQUIPOS===\n")
-    print(f"Equipos Ingresados: {ingresados}")
-    print(f"Equipos Evaluados: {evaluados}")
-    print(f"Equipos en Espera: {espera}")
-    print(f"Equipos en Reparación: {reparando}")
-    print(f"Equipos Finalizados: {finalizados}")
-    print(f"Equipos Entregados: {entregados}")
-
-
+    
+    for estado in ESTADOS:
+        print(f"Equipos {estado}: {conteo[estado]}")
 
 
 #FUNCIONES PARA CLIENTES:
@@ -264,29 +246,32 @@ def cambiar_estado_equipo():
         print("No existe un equipo con ese ID")
         return
 
-    estados = {
-        "1": "Evaluado",
-        "2": "Espera",
-        "3": "Reparando",
-        "4": "Finalizado",
-        "5": "Entregado"
-    }
+    print("Seleccione el nuevo estado:")
+    for numero, estado in enumerate(ESTADOS, start=1):
+        print(f"{numero}. {estado}")
+    print("0. Cancelar")
 
-    print("Selecciona el nuevo estado:")
-    print("1. Evaluado")
-    print("2. Espera")
-    print("3. Reparando")
-    print("4. Finalizado")
-    print("5. Entregado")
+    while True:
 
-    opcion_estado = input("Opción: ").strip()
+        try:
+            opcion_estado = int(input("Opción: ").strip())
+        except ValueError:
+            print("Opción inválida")
+            continue
 
-    if opcion_estado not in estados:
-        print("Opción inválida")
-        return
+        if opcion_estado == 0:
+            print("Cambio de estado cancelado")
+            return
+
+        if not 1 <= opcion_estado <= len(ESTADOS):
+            print("Opción inválida")
+            continue
+
+        break
 
     estado_anterior = equipo["estado"]
-    nuevo_estado = estados[opcion_estado]
+
+    nuevo_estado = ESTADOS[opcion_estado - 1]
 
     if nuevo_estado == estado_anterior:
         print("El equipo ya se encuentra en ese estado")
