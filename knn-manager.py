@@ -84,19 +84,24 @@ def agregar_cliente():
     print("Cliente agregado correctamente")
 
 
+def mostrar_cliente(cliente):
+    print(f"ID del cliente: {cliente['id']} - {cliente['nombre']}")
+    print(f"Telefono: {cliente['telefono']}")
+    print(f"Correo: {cliente['correo']}")
+    print("-" * 30)
+
+
+
+
+
 def listar_clientes():
     if  len(clientes) == 0:
         print("No hay clientes registrados")
         return
 
     print("\nLISTA DE CLIENTES:\n")
-
     for cliente in clientes:
-        print(f"ID: {cliente['id']}")
-        print(f"Nombre: {cliente['nombre']}")
-        print(f"Telefono: {cliente['telefono']}")
-        print(f"Correo: {cliente['correo']}")
-        print("-" * 30)
+        mostrar_cliente(cliente)
 
 
 def buscar_cliente():
@@ -125,11 +130,7 @@ def buscar_cliente():
 
     print("\nRESULTADOS DE BUSQUEDA\n")
     for cliente in resultados:
-        print(f"ID: {cliente['id']}")
-        print(f"Nombre: {cliente['nombre']}")
-        print(f"Telefono: {cliente['telefono']}")
-        print(f"Correo: {cliente['correo']}")
-        print("-" * 30)
+        mostrar_cliente(cliente)
 
 
 def obtener_nombre_cliente(id_cliente):
