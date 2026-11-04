@@ -192,6 +192,26 @@ def agregar_equipo():
     print(f"Equipo agregado correctamente para: {nombre_cliente}")
    
 
+def mostrar_equipo(equipo):
+    nombre_cliente = obtener_nombre_cliente(equipo['id_cliente'])
+    if nombre_cliente is None:
+        nombre_cliente = "Desconocido"
+
+    print(f"ID del cliente: {equipo['id_cliente']} - {nombre_cliente}")
+    print(f"ID del equipo: {equipo['id_equipo']}")
+    print(f"Nombre del equipo: {equipo['nombre']}")
+    print(f"Marca: {equipo['marca']}")
+    print(f"Modelo: {equipo['modelo']}")
+    print(f"Fecha de ingreso: {equipo['fecha_ingreso']}")
+
+    print("Bitácora:")
+    for entrada in equipo.get("bitacora", []):
+        print(f"  {entrada['fecha']} - {entrada['observacion']}")
+
+    print(f"Estado: {equipo['estado']}")
+    print("-" * 30)
+
+
 def buscar_equipo_por_id(id_equipo):
     for equipo in equipos:
         if equipo["id_equipo"] == id_equipo:
@@ -295,21 +315,7 @@ def listar_equipos():
     print("\nLISTA DE EQUIPOS\n")
 
     for equipo in equipos:
-        nombre_cliente = obtener_nombre_cliente(equipo["id_cliente"])
-        if nombre_cliente is None:
-            nombre_cliente = "Desconocido"
-
-        print(f"ID del cliente: {equipo['id_cliente']} - {nombre_cliente}")
-        print(f"ID del equipo: {equipo['id_equipo']}")
-        print(f"Nombre del equipo: {equipo['nombre']}")
-        print(f"Marca: {equipo['marca']}")
-        print(f"Modelo: {equipo['modelo']}")
-        print(f"Fecha de ingreso: {equipo['fecha_ingreso']}")
-        print("Bitácora:")
-        for entrada in equipo.get("bitacora", []):
-            print(f"  {entrada['fecha']} - {entrada['observacion']}")
-        print(f"Estado: {equipo['estado']}")
-        print("-" * 30)
+        mostrar_equipo(equipo)
 
 
 def buscar_equipo():
@@ -339,22 +345,9 @@ def buscar_equipo():
         return
 
     print("\nRESULTADOS DE BUSQUEDA\n")
+
     for equipo in resultados:
-        nombre_cliente = obtener_nombre_cliente(equipo["id_cliente"])
-        if nombre_cliente is None:
-            nombre_cliente = "Desconocido"
-            
-        print(f"ID del cliente: {equipo['id_cliente']} - {nombre_cliente}")
-        print(f"ID del equipo: {equipo['id_equipo']}")
-        print(f"Nombre del equipo: {equipo['nombre']}")
-        print(f"Marca: {equipo['marca']}")
-        print(f"Modelo: {equipo['modelo']}")
-        print(f"Fecha de ingreso: {equipo['fecha_ingreso']}")
-        print("Bitácora:")
-        for entrada in equipo.get("bitacora", []):
-            print(f"  {entrada['fecha']} - {entrada['observacion']}")
-        print(f"Estado: {equipo['estado']}")
-        print("-" * 30)
+        mostrar_equipo(equipo)
 
 
 def ver_bitacora():
