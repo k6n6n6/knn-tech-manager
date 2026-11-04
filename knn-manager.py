@@ -34,6 +34,8 @@ def cargar_datos():
 
 clientes = []
 equipos = []
+ESTADOS = ["Ingresado", "Evaluado", "Espera", "Reparando", "Finalizado", "Entregado"]
+ESTADO_INICIAL = ESTADOS[0]
 
 
 #DASHBOARD:
@@ -200,7 +202,7 @@ def agregar_equipo():
         "modelo": modelo,
         "fecha_ingreso": fecha_ingreso,
         "bitacora": bitacora,
-        "estado": "Ingresado"
+        "estado": ESTADO_INICIAL
     }
 
     equipos.append(equipo)

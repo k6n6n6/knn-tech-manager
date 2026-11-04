@@ -175,5 +175,20 @@
             }
         ],
         "estado": "Ingresado"
+    },
+    {
+        "id_cliente": 6,
+        "id_equipo": 12,
+        "nombre": "PRUEBA ESTADOS",
+        "marca": "PRUEBBA",
+        "modelo": "PRUEBA",
+        "fecha_ingreso": "04/11/2026-02:53",
+        "bitacora": [
+            {
+                "fecha": "04/11/2026-02:53",
+                "observacion": "esto es una prueba de los estados"
+            }
+        ],
+        "estado": "Ingresado"
     }
 ]
