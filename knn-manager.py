@@ -62,15 +62,11 @@ def dashboard_resumen():
 
 #FUNCIONES PARA CLIENTES:
 
-def agregar_cliente():
+def crear_cliente(nombre, telefono, correo):
     if clientes:
         id_cliente = max(cliente["id"] for cliente in clientes) + 1
     else:
         id_cliente = 1
-
-    nombre = input("Nombre del cliente: ")
-    telefono = input("Telefono: ")
-    correo = input("Correo: ")
 
     cliente = {
         "id": id_cliente,
@@ -81,7 +77,15 @@ def agregar_cliente():
 
     clientes.append(cliente)
     guardar_datos()
-    print("Cliente agregado correctamente")
+    return cliente
+
+
+def agregar_cliente():
+    nombre = input("Nombre del cliente: ")
+    telefono = input("Telefono: ")
+    correo = input("Correo: ")
+    cliente = crear_cliente(nombre, telefono, correo)
+    print(f"Cliente {cliente['id']} - {cliente['nombre']} creado correctamente")
 
 
 def mostrar_cliente(cliente):
@@ -89,9 +93,6 @@ def mostrar_cliente(cliente):
     print(f"Telefono: {cliente['telefono']}")
     print(f"Correo: {cliente['correo']}")
     print("-" * 30)
-
-
-
 
 
 def listar_clientes():
