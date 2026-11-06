@@ -1,5 +1,6 @@
 from datetime import datetime
 import json
+import phonenumbers
 
 
 
@@ -36,6 +37,7 @@ clientes = []
 equipos = []
 ESTADOS = ["Ingresado", "Evaluado", "Espera", "Reparando", "Finalizado", "Entregado"]
 ESTADO_INICIAL = ESTADOS[0]
+PAIS_POR_DEFECTO = "CL"
 
 
 #DASHBOARD:
@@ -62,7 +64,81 @@ def dashboard_resumen():
 
 #FUNCIONES PARA CLIENTES:
 
+def limpiar_nombre(nombre):
+    nombre = ' '.join(nombre.split())
+    nombre = nombre.title()
+    return nombre
+
+
+def normalizar_telefono(telefono):
+    try:
+        numero_parseado = phonenumbers.parse(telefono, PAIS_POR_DEFECTO)
+    
+    except phonenumbers.NumberParseException:
+        raise ValueError("El formato del texto no corresponde a un teléfono")
+
+    if not phonenumbers.is_valid_number(numero_parseado):
+        raise ValueError("Número de teléfono inválido para el país indicado")
+
+    return phonenumbers.format_number(numero_parseado, phonenumbers.PhoneNumberFormat.E164)
+
+
+def normalizar_correo(texto):
+    correo_limpio = texto.strip().lower()
+    
+    if " " in correo_limpio:
+        raise ValueError("El correo electrónico no puede contener espacios internos.")
+        
+    partes = correo_limpio.split("@")
+    if len(partes) != 2:
+        raise ValueError("El correo debe contener exactamente un símbolo '@'.")
+        
+    usuario, dominio = partes
+    if not usuario or not dominio:
+        raise ValueError("El correo no puede tener vacía la parte del usuario o del dominio.")
+        
+    if "." not in dominio:
+        raise ValueError("El dominio del correo (después del '@') debe contener un punto.")
+    if dominio.endswith("."):
+        raise ValueError("El dominio del correo no puede terminar en punto.")
+        
+    return correo_limpio
+
+
+def buscar_cliente_por_campo(campo, valor):
+    for cliente in clientes:
+        if cliente.get(campo) == valor:
+            return cliente
+    return None
+
+
 def crear_cliente(nombre, telefono, correo):
+    nombre = limpiar_nombre(nombre)
+    if not nombre:
+        raise ValueError("El nombre del cliente no puede estar vacío")
+
+    telefono = telefono.strip()
+    if telefono:
+        telefono = normalizar_telefono(telefono)
+
+    correo = correo.strip()
+    if correo:
+        correo = normalizar_correo(correo)
+
+    if not telefono and not correo:
+        raise ValueError("Debes indicar al menos un teléfono o un correo electrónico para el cliente")
+
+
+    if telefono:
+        existente = buscar_cliente_por_campo("telefono", telefono)
+        if existente is not None:
+            raise ValueError(f"El teléfono ya está registrado por el cliente ID {existente['id']}.")
+
+    if correo:
+        existente = buscar_cliente_por_campo("correo", correo)
+        if existente is not None:
+            raise ValueError(f"El correo electrónico ya está registrado por el cliente ID {existente['id']}.")
+
     if clientes:
         id_cliente = max(cliente["id"] for cliente in clientes) + 1
     else:
@@ -84,7 +160,12 @@ def agregar_cliente():
     nombre = input("Nombre del cliente: ")
     telefono = input("Telefono: ")
     correo = input("Correo: ")
-    cliente = crear_cliente(nombre, telefono, correo)
+    try:
+        cliente = crear_cliente(nombre, telefono, correo)
+    except ValueError as error:
+        print(f"Error al crear cliente: {error}")
+        return
+    
     print(f"Cliente {cliente['id']} - {cliente['nombre']} creado correctamente")
 
 
