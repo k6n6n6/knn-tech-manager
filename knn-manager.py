@@ -42,24 +42,30 @@ PAIS_POR_DEFECTO = "CL"
 
 #DASHBOARD:
 
-def dashboard_resumen():
-    print("\n======DASHBOARD RESUMEN======\n")
-    print(f"Clientes Registrados: {len(clientes)}")
-    print(f"Equipos Registrados: {len(equipos)}")
-
-    conteo = {}
-
-    for estado in ESTADOS:
-        conteo[estado] = 0
+def resumen():
+    por_estado = {estado: 0 for estado in ESTADOS}
 
     for equipo in equipos:
-        estado = equipo["estado"]
-        conteo[estado] += 1
+        estado = equipo.get("estado", ESTADO_INICIAL)
+        por_estado[estado] = por_estado.get(estado, 0) + 1
+
+    return {
+        "clientes": len(clientes),
+        "equipos": len(equipos),
+        "por_estado": por_estado,
+    }
+
+
+def dashboard_resumen():
+    datos = resumen()
+
+    print("\n======DASHBOARD RESUMEN======\n")
+    print(f"Clientes Registrados: {datos['clientes']}")
+    print(f"Equipos Registrados: {datos['equipos']}")
 
     print("\n===ESTADO DE EQUIPOS===\n")
-    
     for estado in ESTADOS:
-        print(f"Equipos {estado}: {conteo[estado]}")
+        print(f"Equipos {estado}: {datos['por_estado'][estado]}")
 
 
 #FUNCIONES PARA CLIENTES:
@@ -457,36 +463,51 @@ def listar_equipos():
         mostrar_equipo(equipo)
 
 
+def buscar_equipos(texto):
+    dato = limpiar_texto(texto).casefold()
+
+    if not dato:
+        raise ValueError("Debe ingresar un dato para buscar")
+
+    return [
+        equipo
+        for equipo in equipos
+        if any(
+            dato in str(equipo.get(campo, "")).casefold()
+            for campo in ("id_equipo", "nombre", "marca", "modelo", "estado")
+        )
+        or dato in (obtener_nombre_cliente(equipo.get("id_cliente")) or "").casefold()
+    ]
+
+
 def buscar_equipo():
     if not equipos:
         print("No hay equipos registrados")
         return
 
-    dato = input("Ingrese ID del equipo, nombre, marca o modelo: ").strip()
+    dato = input("Ingrese ID del equipo, nombre, marca, modelo, estado o cliente: ")
 
-    if not dato:
-        print("Debe ingresar un dato para buscar")
+    try:
+        resultados = buscar_equipos(dato)
+    except ValueError as error:
+        print(f"Error al buscar: {error}")
         return
-
-    dato = dato.casefold()
-
-    resultados = [
-        equipo
-        for equipo in equipos
-        if any(
-            dato in str(equipo[campo]).casefold()
-            for campo in ("id_equipo", "nombre", "marca", "modelo", "estado")
-        )
-    ]
 
     if not resultados:
         print("No se encontraron equipos")
         return
 
     print("\nRESULTADOS DE BUSQUEDA\n")
-
     for equipo in resultados:
         mostrar_equipo(equipo)
+
+
+def obtener_bitacora(id_equipo):
+    equipo = buscar_equipo_por_id(id_equipo)
+    if equipo is None:
+        raise ValueError(f"No existe un equipo con el ID {id_equipo}")
+
+    return equipo.get("bitacora", [])
 
 
 def ver_bitacora():
@@ -500,12 +521,11 @@ def ver_bitacora():
         print("El ID debe ser un número")
         return
 
-    equipo = buscar_equipo_por_id(id_equipo)
-    if equipo is None:
-        print("No existe un equipo con ese ID")
+    try:
+        bitacora = obtener_bitacora(id_equipo)
+    except ValueError as error:
+        print(f"Error al ver la bitácora: {error}")
         return
-
-    bitacora = equipo.get("bitacora", [])
 
     print(f"\n======Bitácora del equipo {id_equipo}======:\n")
 
