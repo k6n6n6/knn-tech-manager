@@ -242,24 +242,12 @@ def crear_equipo(id_cliente, nombre, marca, modelo, observacion=""):
     if not nombre:
         raise ValueError("El nombre del equipo no puede estar vacío")
 
-    cliente = buscar_cliente_por_campo("id", id_cliente)
-    if cliente is None:
+    if buscar_cliente_por_campo("id", id_cliente) is None:
         raise ValueError(f"El cliente con ID {id_cliente} no existe")
 
-    if equipos:
-        id_equipo = max(equipo["id_equipo"] for equipo in equipos) + 1
-    else:
-        id_equipo = 1
+    id_equipo = max((equipo["id_equipo"] for equipo in equipos), default=0) + 1
 
     fecha_ingreso = datetime.now().strftime("%d/%m/%Y-%H:%M")
-
-    bitacora = []
-    if observacion:
-        bitacora.append({
-            "fecha": fecha_ingreso,
-            "observacion": observacion
-        })
-
     equipo = {
         "id_cliente": id_cliente,
         "id_equipo": id_equipo,
@@ -267,9 +255,12 @@ def crear_equipo(id_cliente, nombre, marca, modelo, observacion=""):
         "marca": marca,
         "modelo": modelo,
         "fecha_ingreso": fecha_ingreso,
-        "bitacora": bitacora,
+        "bitacora": [],
         "estado": ESTADO_INICIAL
     }
+
+    if observacion:
+        agregar_a_bitacora(equipo, observacion, fecha_ingreso)
 
     equipos.append(equipo)
     guardar_datos()
@@ -329,6 +320,32 @@ def buscar_equipo_por_id(id_equipo):
     return None
 
 
+def agregar_a_bitacora(equipo, texto, fecha=None):
+
+    entrada = {
+        "fecha": fecha or datetime.now().strftime("%d/%m/%Y-%H:%M"),
+        "observacion": texto
+    }
+    equipo.setdefault("bitacora", []).append(entrada)
+    return entrada
+
+
+def registrar_observacion(id_equipo, observacion):
+    observacion = limpiar_texto(observacion)
+
+    if not observacion:
+        raise ValueError("La observación no puede estar vacía")
+
+    equipo = buscar_equipo_por_id(id_equipo)
+    if equipo is None:
+        raise ValueError(f"No existe un equipo con el ID {id_equipo}")
+
+    agregar_a_bitacora(equipo, observacion)
+
+    guardar_datos()
+    return equipo
+
+
 def agregar_observacion():
     if not equipos:
         print("No hay equipos registrados")
@@ -340,24 +357,34 @@ def agregar_observacion():
         print("El ID debe ser un número")
         return
 
+    observacion = input("Ingrese la observación: ")
+
+    try:
+        registrar_observacion(id_equipo, observacion)
+    except ValueError as error:
+        print(f"Error al registrar la observación: {error}")
+        return
+
+    print(f"Observación agregada al equipo {id_equipo} correctamente")
+
+
+def cambiar_estado(id_equipo, nuevo_estado):
+    if nuevo_estado not in ESTADOS:
+        raise ValueError(f"Estado inválido: {nuevo_estado}")
+
     equipo = buscar_equipo_por_id(id_equipo)
     if equipo is None:
-        print("No existe un equipo con ese ID")
-        return
+        raise ValueError(f"No existe un equipo con el ID {id_equipo}")
 
-    observacion = input("Ingrese la observación: ").strip()
-    if not observacion:
-        print("Debe ingresar una observación")
-        return
-    
-    fecha_observacion = datetime.now().strftime("%d/%m/%Y-%H:%M")
-    equipo.setdefault("bitacora", []).append({
-        "fecha": fecha_observacion,
-        "observacion": observacion
-    })
+    estado_anterior = equipo["estado"]
+    if nuevo_estado == estado_anterior:
+        raise ValueError(f"El equipo ya se encuentra en estado {nuevo_estado}")
+
+    equipo["estado"] = nuevo_estado
+    agregar_a_bitacora(equipo, f"Estado cambiado de {estado_anterior} a {nuevo_estado}")
 
     guardar_datos()
-    print(f"Observación agregada al equipo {id_equipo} correctamente")
+    return equipo
 
 
 def cambiar_estado_equipo():
@@ -376,13 +403,13 @@ def cambiar_estado_equipo():
         print("No existe un equipo con ese ID")
         return
 
+    print(f"Estado actual: {equipo['estado']}")
     print("Seleccione el nuevo estado:")
     for numero, estado in enumerate(ESTADOS, start=1):
         print(f"{numero}. {estado}")
     print("0. Cancelar")
 
     while True:
-
         try:
             opcion_estado = int(input("Opción: ").strip())
         except ValueError:
@@ -399,21 +426,14 @@ def cambiar_estado_equipo():
 
         break
 
-    estado_anterior = equipo["estado"]
-
     nuevo_estado = ESTADOS[opcion_estado - 1]
 
-    if nuevo_estado == estado_anterior:
-        print("El equipo ya se encuentra en ese estado")
+    try:
+        cambiar_estado(id_equipo, nuevo_estado)
+    except ValueError as error:
+        print(f"Error al cambiar el estado: {error}")
         return
 
-    equipo["estado"] = nuevo_estado
-    equipo.setdefault("bitacora", []).append({
-        "fecha": datetime.now().strftime("%d/%m/%Y-%H:%M"),
-        "observacion": f"Estado cambiado de {estado_anterior} a {nuevo_estado}"
-    })
-
-    guardar_datos()
     print(f"Estado del equipo {id_equipo} actualizado a {nuevo_estado}")
 
 
