@@ -186,25 +186,34 @@ def listar_clientes():
         mostrar_cliente(cliente)
 
 
-def buscar_cliente():
-    if len(clientes) == 0:
-        print("No hay clientes registrados")
-        return
+def buscar_clientes(texto):
+    dato = limpiar_texto(texto).casefold()
 
-    dato = input("Ingrese ID, nombre, telefono o correo: ").strip()
     if not dato:
-        print("Debe ingresar un dato para buscar")
-        return
+        raise ValueError("Debe ingresar un dato para buscar")
 
-    dato = dato.casefold()
-    resultados = [
+    return [
         cliente
         for cliente in clientes
         if any(
-            dato in str(cliente[campo]).casefold()
+            dato in str(cliente.get(campo, "")).casefold()
             for campo in ("id", "nombre", "telefono", "correo")
         )
     ]
+
+
+def buscar_cliente():
+    if not clientes:
+        print("No hay clientes registrados")
+        return
+
+    dato = input("Ingrese ID, nombre, telefono o correo: ")
+
+    try:
+        resultados = buscar_clientes(dato)
+    except ValueError as error:
+        print(f"Error: {error}")
+        return
 
     if not resultados:
         print("No se encontraron clientes")

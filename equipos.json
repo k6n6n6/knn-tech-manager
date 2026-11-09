@@ -112,9 +112,13 @@
             {
                 "fecha": "23/10/2026-15:35",
                 "observacion": "No toma el papel desde la bandeja."
+            },
+            {
+                "fecha": "09/11/2026-03:20",
+                "observacion": "Estado cambiado de Ingresado a Entregado"
             }
         ],
-        "estado": "Ingresado"
+        "estado": "Entregado"
     },
     {
         "id_cliente": 4,
