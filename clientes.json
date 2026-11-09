@@ -34,5 +34,35 @@
         "nombre": "Diego Muñoz",
         "telefono": "555-0106",
         "correo": "diego.munoz@example.test"
+    },
+    {
+        "id": 7,
+        "nombre": "Prueba Teleofno",
+        "telefono": "+56945324564",
+        "correo": "pruebacorre@knn.com"
+    },
+    {
+        "id": 8,
+        "nombre": "Pepepruebas",
+        "telefono": "+56923453242",
+        "correo": ""
+    },
+    {
+        "id": 9,
+        "nombre": "Pepepruebas",
+        "telefono": "",
+        "correo": "pruebas@knn.com"
+    },
+    {
+        "id": 10,
+        "nombre": "Prueba3",
+        "telefono": "+56984536782",
+        "correo": ""
+    },
+    {
+        "id": 11,
+        "nombre": "Prueba4",
+        "telefono": "",
+        "correo": "prueba4@knn.com"
     }
 ]

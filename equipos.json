@@ -190,5 +190,30 @@
             }
         ],
         "estado": "Ingresado"
+    },
+    {
+        "id_cliente": 7,
+        "id_equipo": 13,
+        "nombre": "ThinkPad E14",
+        "marca": "lenovo",
+        "modelo": "thinkpad e14",
+        "fecha_ingreso": "09/11/2026-02:03",
+        "bitacora": [
+            {
+                "fecha": "09/11/2026-02:03",
+                "observacion": "esta es la prueba de los equipos"
+            }
+        ],
+        "estado": "Ingresado"
+    },
+    {
+        "id_cliente": 7,
+        "id_equipo": 14,
+        "nombre": "ThinkPad E14",
+        "marca": "lenovo",
+        "modelo": "thinkpad e14",
+        "fecha_ingreso": "09/11/2026-02:05",
+        "bitacora": [],
+        "estado": "Ingresado"
     }
 ]

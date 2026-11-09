@@ -225,40 +225,41 @@ def obtener_nombre_cliente(id_cliente):
 
 #FUNCIONES PARA EQUIPOS:
 
-def agregar_equipo():
-    if not clientes:
-        print("Primero debes registrar un cliente")
-        return
+def limpiar_texto(texto):
+    return " ".join(str(texto).split())
 
-    try:
-        id_cliente = int(input("ID del cliente: "))
-    except ValueError:
-        print("El ID debe ser un número")
-        return
 
-    nombre_cliente = obtener_nombre_cliente(id_cliente)
-    if nombre_cliente is None:
-        print("Cliente no existe")
-        return
+def limpiar_nombre(nombre):
+    return limpiar_texto(nombre).title()
+
+
+def crear_equipo(id_cliente, nombre, marca, modelo, observacion=""):
+    nombre = limpiar_texto(nombre)
+    marca = limpiar_texto(marca)
+    modelo = limpiar_texto(modelo)
+    observacion = limpiar_texto(observacion)
+
+    if not nombre:
+        raise ValueError("El nombre del equipo no puede estar vacío")
+
+    cliente = buscar_cliente_por_campo("id", id_cliente)
+    if cliente is None:
+        raise ValueError(f"El cliente con ID {id_cliente} no existe")
 
     if equipos:
         id_equipo = max(equipo["id_equipo"] for equipo in equipos) + 1
     else:
         id_equipo = 1
 
-    nombre = input("Nombre del equipo: ")
-    marca = input("Marca: ")
-    modelo = input("Modelo: ")
     fecha_ingreso = datetime.now().strftime("%d/%m/%Y-%H:%M")
-    observaciones_inicial = input("Observaciones: ").strip()
 
     bitacora = []
-    if observaciones_inicial:
+    if observacion:
         bitacora.append({
             "fecha": fecha_ingreso,
-            "observacion": observaciones_inicial
+            "observacion": observacion
         })
-    
+
     equipo = {
         "id_cliente": id_cliente,
         "id_equipo": id_equipo,
@@ -272,7 +273,33 @@ def agregar_equipo():
 
     equipos.append(equipo)
     guardar_datos()
-    print(f"Equipo agregado correctamente para: {nombre_cliente}")
+    return equipo
+
+
+def agregar_equipo():
+    if not clientes:
+        print("Primero debes registrar un cliente")
+        return
+
+    try:
+        id_cliente = int(input("ID del cliente: "))
+    except ValueError:
+        print("El ID debe ser un número")
+        return
+
+    nombre = input("Nombre del equipo: ")
+    marca = input("Marca: ")
+    modelo = input("Modelo: ")
+    observacion = input("Observaciones: ")
+
+    try:
+        equipo = crear_equipo(id_cliente, nombre, marca, modelo, observacion)
+    except ValueError as error:
+        print(f"Error al crear equipo: {error}")
+        return
+
+    nombre_cliente = obtener_nombre_cliente(id_cliente)
+    print(f"Equipo {equipo['id_equipo']} - {equipo['nombre']} agregado correctamente para: {nombre_cliente}")
    
 
 def mostrar_equipo(equipo):
