@@ -40,6 +40,14 @@ ESTADO_INICIAL = ESTADOS[0]
 PAIS_POR_DEFECTO = "CL"
 
 
+def obtener_clientes():
+    return clientes
+
+
+def obtener_equipos():
+    return equipos
+
+
 #DASHBOARD:
 
 def resumen():
@@ -183,12 +191,14 @@ def mostrar_cliente(cliente):
 
 
 def listar_clientes():
-    if  len(clientes) == 0:
+    lista = obtener_clientes()
+
+    if not lista:
         print("No hay clientes registrados")
         return
 
     print("\nLISTA DE CLIENTES:\n")
-    for cliente in clientes:
+    for cliente in lista:
         mostrar_cliente(cliente)
 
 
@@ -209,7 +219,7 @@ def buscar_clientes(texto):
 
 
 def buscar_cliente():
-    if not clientes:
+    if not obtener_clientes():
         print("No hay clientes registrados")
         return
 
@@ -283,7 +293,7 @@ def crear_equipo(id_cliente, nombre, marca, modelo, observacion=""):
 
 
 def agregar_equipo():
-    if not clientes:
+    if not obtener_clientes():
         print("Primero debes registrar un cliente")
         return
 
@@ -362,7 +372,7 @@ def registrar_observacion(id_equipo, observacion):
 
 
 def agregar_observacion():
-    if not equipos:
+    if not obtener_equipos():
         print("No hay equipos registrados")
         return
 
@@ -403,7 +413,7 @@ def cambiar_estado(id_equipo, nuevo_estado):
 
 
 def cambiar_estado_equipo():
-    if not equipos:
+    if not obtener_equipos():
         print("No hay equipos registrados")
         return
 
@@ -453,13 +463,14 @@ def cambiar_estado_equipo():
 
 
 def listar_equipos():
-    if len(equipos) == 0:
+    lista = obtener_equipos()
+
+    if not lista:
         print("No hay equipos registrados")
         return
 
     print("\nLISTA DE EQUIPOS\n")
-
-    for equipo in equipos:
+    for equipo in lista:
         mostrar_equipo(equipo)
 
 
@@ -481,7 +492,7 @@ def buscar_equipos(texto):
 
 
 def buscar_equipo():
-    if not equipos:
+    if not obtener_equipos():
         print("No hay equipos registrados")
         return
 
@@ -511,7 +522,7 @@ def obtener_bitacora(id_equipo):
 
 
 def ver_bitacora():
-    if not equipos:
+    if not obtener_equipos():
         print("No hay equipos registrados")
         return
 
