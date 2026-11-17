@@ -219,5 +219,28 @@
         "fecha_ingreso": "09/11/2026-02:05",
         "bitacora": [],
         "estado": "Ingresado"
+    },
+    {
+        "id_cliente": 12,
+        "id_equipo": 15,
+        "nombre": "prueba 2 archivos",
+        "marca": "prueba",
+        "modelo": "prueba",
+        "fecha_ingreso": "10/11/2026-01:05",
+        "bitacora": [
+            {
+                "fecha": "10/11/2026-01:05",
+                "observacion": "prueba de dos archivos"
+            },
+            {
+                "fecha": "10/11/2026-01:06",
+                "observacion": "segunda observacion prueba"
+            },
+            {
+                "fecha": "10/11/2026-01:06",
+                "observacion": "Estado cambiado de Ingresado a Reparando"
+            }
+        ],
+        "estado": "Reparando"
     }
 ]
