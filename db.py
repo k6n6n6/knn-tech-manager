@@ -1,12 +1,17 @@
 import sqlite3 as sql
+from pathlib import Path
 
 
-
+# La base vive SIEMPRE junto a este archivo, sin importar desde que
+# carpeta se ejecute el programa. Con una ruta relativa, correr
+# "python knn.TECH_MANAGER/knn-manager.py" desde otra carpeta crearia
+# una segunda base vacia y pareceria que se perdieron los datos.
 NOMBRE_DB = "knnDB.db"
+RUTA_DB = Path(__file__).resolve().parent / NOMBRE_DB
 
 
 def conectar():
-    conn = sql.connect(NOMBRE_DB)
+    conn = sql.connect(RUTA_DB)
     conn.execute("PRAGMA foreign_keys = ON")
     conn.row_factory = sql.Row
     return conn
