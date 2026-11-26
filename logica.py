@@ -1,51 +1,64 @@
-import json
+import sqlite3
 from datetime import datetime
 
 import phonenumbers
 
+import db
+
 
 #PERSISTENCIA:
 
-def guardar_datos():
-    with open("clientes.json", "w", encoding="utf-8") as archivo:
-        json.dump(clientes, archivo, indent=4, ensure_ascii=False)
-
-    with open("equipos.json", "w", encoding="utf-8") as archivo:
-        json.dump(equipos, archivo, indent=4, ensure_ascii=False)
-
-
 def cargar_datos():
-    global clientes
-    global equipos
+    db.inicializar()
 
-    try:
-        with open("clientes.json", "r", encoding="utf-8") as archivo:
-            clientes = json.load(archivo)
-    except FileNotFoundError:
-        clientes = []
 
+
+#FECHAS:
+
+
+def ahora_iso():
+    return datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
+
+
+def fecha_para_mostrar(fecha_iso):
+    if not fecha_iso:
+        return ""
     try:
-        with open("equipos.json", "r", encoding="utf-8") as archivo:
-            equipos = json.load(archivo)
-    except FileNotFoundError:
-        equipos = []
+        return datetime.strptime(fecha_iso, "%Y-%m-%dT%H:%M:%S").strftime("%d/%m/%Y-%H:%M")
+    except ValueError:
+        return fecha_iso
+
 
 
 #DATOS:
 
-clientes = []
-equipos = []
+
+CAMPOS_CLIENTE = ("id", "nombre", "telefono", "correo")
 ESTADOS = ["Ingresado", "Evaluado", "Espera", "Reparando", "Finalizado", "Entregado"]
 ESTADO_INICIAL = ESTADOS[0]
 PAIS_POR_DEFECTO = "CL"
 
 
 def obtener_clientes():
-    return clientes
+    conn = db.conectar()
+    try:
+        filas = conn.execute(
+            "SELECT id, nombre, telefono, correo FROM clientes ORDER BY id"
+        ).fetchall()
+        return [cliente_a_dict(fila) for fila in filas]
+    finally:
+        conn.close()
 
-
+#################################
 def obtener_equipos():
-    return equipos
+    conn = db.conectar()
+    try:
+        filas = conn.execute(
+            "SELECT * FROM equipos ORDER BY id"
+        ).fetchall()
+        return [equipo_a_dict(conn, fila) for fila in filas]
+    finally:
+        conn.close()
 
 
 #LIMPIEZA:
@@ -58,20 +71,82 @@ def limpiar_nombre(nombre):
     return limpiar_texto(nombre).title()
 
 
+def cliente_a_dict(fila):
+    return {
+        "id": fila["id"],
+        "nombre": fila ["nombre"],
+        "telefono": fila ["telefono"] or "",
+        "correo": fila ["correo"] or "",
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #DASHBOARD:
 
 def resumen():
-    por_estado = {estado: 0 for estado in ESTADOS}
+    conn = db.conectar()
+    try:
+        total_clientes = conn.execute("SELECT COUNT(*) FROM clientes").fetchone()[0]
+        total_equipos = conn.execute("SELECT COUNT(*) FROM equipos").fetchone()[0]
 
-    for equipo in equipos:
-        estado = equipo.get("estado", ESTADO_INICIAL)
-        por_estado[estado] = por_estado.get(estado, 0) + 1
+        por_estado = {estado: 0 for estado in ESTADOS}
+
+        for fila in conn.execute(
+            "SELECT estado, COUNT(*) AS total FROM equipos GROUP BY estado"
+        ):
+            por_estado[fila["estado"]] = fila["total"]
+    finally:
+        conn.close()
 
     return {
-        "clientes": len(clientes),
-        "equipos": len(equipos),
+        "clientes": total_clientes,
+        "equipos": total_equipos,
         "por_estado": por_estado,
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 #FUNCIONES PARA CLIENTES:
@@ -112,10 +187,28 @@ def normalizar_correo(texto):
 
 
 def buscar_cliente_por_campo(campo, valor):
-    for cliente in clientes:
-        if cliente.get(campo) == valor:
-            return cliente
-    return None
+    if campo not in CAMPOS_CLIENTE:
+        raise ValueError(f"Campo no permitido: {campo}")
+
+    conn = db.conectar()
+    try:
+        fila = conn.execute(
+            f"SELECT id, nombre, telefono, correo FROM clientes WHERE {campo} = ?",
+            (valor,),
+        ).fetchone()
+    finally:
+        conn.close()
+
+    if fila is None:
+        return None
+    return cliente_a_dict(fila)
+
+
+
+
+
+
+    
 
 
 def crear_cliente(nombre, telefono, correo):
@@ -144,21 +237,37 @@ def crear_cliente(nombre, telefono, correo):
         if existente is not None:
             raise ValueError(f"El correo electrónico ya está registrado por el cliente ID {existente['id']}.")
 
-    if clientes:
-        id_cliente = max(cliente["id"] for cliente in clientes) + 1
-    else:
-        id_cliente = 1
+    conn = db.conectar()
+    try:
+        cursor = conn.execute(
+            "INSERT INTO clientes(nombre, telefono, correo) VALUES (?, ?, ?)",
+            (nombre, telefono or None, correo or None),
+        )
+        conn.commit()
+        id_cliente = cursor.lastrowid
+    except sqlite3.IntegrityError:
+        conn.rollback()
+        raise ValueError("Ese telefono o correo ya esta registrado por otro cliente")
+    finally:
+        conn.close()
 
-    cliente = {
+    return {
         "id": id_cliente,
         "nombre": nombre,
-        "telefono": telefono,
-        "correo": correo
+        "telefono": telefono or "",
+        "correo": correo or "",
     }
+    
 
-    clientes.append(cliente)
-    guardar_datos()
-    return cliente
+
+
+
+
+
+
+
+
+
 
 
 def buscar_clientes(texto):
@@ -167,25 +276,107 @@ def buscar_clientes(texto):
     if not dato:
         raise ValueError("Debe ingresar un dato para buscar")
 
-    return [
-        cliente
-        for cliente in clientes
-        if any(
-            dato in str(cliente.get(campo, "")).casefold()
-            for campo in ("id", "nombre", "telefono", "correo")
-        )
-    ]
+    patron = f"%{dato}%"
+
+    conn = db.conectar()
+    try:
+        filas = conn.execute(
+            """SELECT id, nombre, telefono, correo FROM clientes
+            WHERE CAST(id AS TEXT) LIKE ?
+                OR lower(nombre) LIKE ?
+                OR lower(telefono) LIKE ?
+                OR lower(correo) LIKE ?
+            ORDER BY id""",
+            (patron, patron, patron, patron),
+        ).fetchall()
+    finally:
+        conn.close()
+
+    return [cliente_a_dict(fila) for fila in filas]
+
+
+
+
+
+
+
+
+
+
+
 
 
 def obtener_nombre_cliente(id_cliente):
-    for cliente in clientes:
-        if cliente["id"] == id_cliente:
-            return cliente["nombre"]
+    conn = db.conectar()
+    try:
+        fila = conn.execute(
+            "SELECT nombre FROM clientes WHERE id = ?", (id_cliente,)
+        ).fetchone()
+    finally:
+        conn.close()
 
-    return None
+    if fila is None:
+        return None
+    return fila["nombre"]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 #FUNCIONES PARA EQUIPOS:
+
+
+def leer_bitacora(conn, id_equipo):
+    filas = conn.execute(
+        "SELECT fecha, observacion FROM bitacora WHERE id_equipo = ? ORDER BY id",
+        (id_equipo,),
+    ).fetchall()
+
+    return [
+        {"fecha": fecha_para_mostrar(fila["fecha"]), "observacion": fila["observacion"]}
+        for fila in filas
+    ]
+
+
+def equipo_a_dict(conn, fila):
+    return {
+        "id_cliente": fila["id_cliente"],
+        "id_equipo": fila["id"],
+        "nombre": fila["nombre"],
+        "marca": fila["marca"] or "",
+        "modelo": fila["modelo"] or "",
+        "fecha_ingreso": fecha_para_mostrar(fila["fecha_ingreso"]),
+        "estado": fila["estado"],
+        "bitacora": leer_bitacora(conn, fila["id"]),
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 def crear_equipo(id_cliente, nombre, marca, modelo, observacion=""):
     nombre = limpiar_texto(nombre)
@@ -199,43 +390,114 @@ def crear_equipo(id_cliente, nombre, marca, modelo, observacion=""):
     if buscar_cliente_por_campo("id", id_cliente) is None:
         raise ValueError(f"El cliente con ID {id_cliente} no existe")
 
-    id_equipo = max((equipo["id_equipo"] for equipo in equipos), default=0) + 1
+    fecha_ingreso = ahora_iso()
 
-    fecha_ingreso = datetime.now().strftime("%d/%m/%Y-%H:%M")
-    equipo = {
-        "id_cliente": id_cliente,
-        "id_equipo": id_equipo,
-        "nombre": nombre,
-        "marca": marca,
-        "modelo": modelo,
-        "fecha_ingreso": fecha_ingreso,
-        "bitacora": [],
-        "estado": ESTADO_INICIAL
-    }
+    conn = db.conectar()
+    try:
+        cursor = conn.execute(
+            """INSERT INTO equipos(id_cliente, nombre, marca, modelo, fecha_ingreso, estado)
+            VALUES (?, ?, ?, ?, ?, ?)""",
+            (id_cliente, nombre, marca or None, modelo or None, fecha_ingreso, ESTADO_INICIAL),
+        )
+        id_equipo = cursor.lastrowid
 
-    if observacion:
-        agregar_a_bitacora(equipo, observacion, fecha_ingreso)
+        if observacion:
+            conn.execute(
+                "INSERT INTO bitacora(id_equipo, fecha, observacion) VALUES (?, ?, ?)",
+                (id_equipo, fecha_ingreso, observacion),
+            )
 
-    equipos.append(equipo)
-    guardar_datos()
-    return equipo
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+    return buscar_equipo_por_id(id_equipo)         
+
+
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 def buscar_equipo_por_id(id_equipo):
-    for equipo in equipos:
-        if equipo["id_equipo"] == id_equipo:
-            return equipo
-    return None
+    conn = db.conectar()
+    try:
+        fila = conn.execute(
+            "SELECT * FROM equipos WHERE id = ?", (id_equipo,)
+        ).fetchone()
+
+        if fila is None:
+            return None
+        return equipo_a_dict(conn, fila)
+    finally:
+        conn.close()
 
 
-def agregar_a_bitacora(equipo, texto, fecha=None):
 
-    entrada = {
-        "fecha": fecha or datetime.now().strftime("%d/%m/%Y-%H:%M"),
-        "observacion": texto
-    }
-    equipo.setdefault("bitacora", []).append(entrada)
-    return entrada
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 def registrar_observacion(id_equipo, observacion):
@@ -244,33 +506,99 @@ def registrar_observacion(id_equipo, observacion):
     if not observacion:
         raise ValueError("La observación no puede estar vacía")
 
-    equipo = buscar_equipo_por_id(id_equipo)
-    if equipo is None:
-        raise ValueError(f"No existe un equipo con el ID {id_equipo}")
+    conn = db.conectar()
+    try:
+        existe = conn.execute(
+            "SELECT 1 FROM equipos WHERE id = ?", (id_equipo,)
+        ).fetchone()
 
-    agregar_a_bitacora(equipo, observacion)
+        if existe is None:
+            raise ValueError(f"No existe un equipo con el ID {id_equipo}")
 
-    guardar_datos()
-    return equipo
+        conn.execute(
+            "INSERT INTO bitacora(id_equipo, fecha, observacion) VALUES (?, ?, ?)",
+            (id_equipo, ahora_iso(), observacion),
+        )
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+    return buscar_equipo_por_id(id_equipo)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 def cambiar_estado(id_equipo, nuevo_estado):
     if nuevo_estado not in ESTADOS:
         raise ValueError(f"Estado inválido: {nuevo_estado}")
 
-    equipo = buscar_equipo_por_id(id_equipo)
-    if equipo is None:
-        raise ValueError(f"No existe un equipo con el ID {id_equipo}")
+    conn = db.conectar()
+    try:
+        fila = conn.execute(
+            "SELECT estado FROM equipos WHERE id = ?" , (id_equipo,)
+        ).fetchone()
 
-    estado_anterior = equipo["estado"]
-    if nuevo_estado == estado_anterior:
-        raise ValueError(f"El equipo ya se encuentra en estado {nuevo_estado}")
+        if fila is None:
+            raise ValueError(f"No existe un equipo con el ID {id_equipo}")
 
-    equipo["estado"] = nuevo_estado
-    agregar_a_bitacora(equipo, f"Estado cambiado de {estado_anterior} a {nuevo_estado}")
+        estado_anterior = fila["estado"]
+        if nuevo_estado == estado_anterior:
+            raise ValueError(f"El equipo ya se encuentra en estado {nuevo_estado}")
 
-    guardar_datos()
-    return equipo
+        conn.execute(
+            "UPDATE equipos SET estado = ? WHERE id = ?",
+            (nuevo_estado, id_equipo),
+        )
+        conn.execute(
+            "INSERT INTO bitacora(id_equipo, fecha, observacion) VALUES (?, ?, ?)",
+            (id_equipo, ahora_iso(), f"Estado cambiado de {estado_anterior} a {nuevo_estado}"),
+        )
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+    return buscar_equipo_por_id(id_equipo)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 def buscar_equipos(texto):
@@ -279,15 +607,46 @@ def buscar_equipos(texto):
     if not dato:
         raise ValueError("Debe ingresar un dato para buscar")
 
-    return [
-        equipo
-        for equipo in equipos
-        if any(
-            dato in str(equipo.get(campo, "")).casefold()
-            for campo in ("id_equipo", "nombre", "marca", "modelo", "estado")
-        )
-        or dato in (obtener_nombre_cliente(equipo.get("id_cliente")) or "").casefold()
-    ]
+    patron = f"%{dato}%"
+
+    conn = db.conectar()
+    try:
+        filas = conn.execute(
+            """SELECT e.* FROM equipos e
+            JOIN clientes c ON c.id = e.id_cliente
+            WHERE CAST(e.id AS TEXT) LIKE ?
+                OR lower(e.nombre) LIKE ?
+                OR lower(e.marca) LIKE ?
+                OR lower(e.modelo) LIKE ?
+                OR lower(e.estado) LIKE ?
+                OR lower(c.nombre) LIKE ?
+            ORDER BY e.id""",
+            (patron, patron, patron, patron, patron, patron),
+        ).fetchall()
+        return [equipo_a_dict(conn, fila) for fila in filas]
+    finally:
+        conn.close()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 def obtener_bitacora(id_equipo):
