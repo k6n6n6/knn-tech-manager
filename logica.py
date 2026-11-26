@@ -6,6 +6,7 @@ import phonenumbers
 import db
 
 
+
 #PERSISTENCIA:
 
 def cargar_datos():
@@ -14,7 +15,6 @@ def cargar_datos():
 
 
 #FECHAS:
-
 
 def ahora_iso():
     return datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
@@ -32,7 +32,6 @@ def fecha_para_mostrar(fecha_iso):
 
 #DATOS:
 
-
 CAMPOS_CLIENTE = ("id", "nombre", "telefono", "correo")
 ESTADOS = ["Ingresado", "Evaluado", "Espera", "Reparando", "Finalizado", "Entregado"]
 ESTADO_INICIAL = ESTADOS[0]
@@ -49,7 +48,7 @@ def obtener_clientes():
     finally:
         conn.close()
 
-#################################
+
 def obtener_equipos():
     conn = db.conectar()
     try:
@@ -59,6 +58,7 @@ def obtener_equipos():
         return [equipo_a_dict(conn, fila) for fila in filas]
     finally:
         conn.close()
+
 
 
 #LIMPIEZA:
@@ -78,20 +78,6 @@ def cliente_a_dict(fila):
         "telefono": fila ["telefono"] or "",
         "correo": fila ["correo"] or "",
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -117,35 +103,6 @@ def resumen():
         "equipos": total_equipos,
         "por_estado": por_estado,
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -204,13 +161,6 @@ def buscar_cliente_por_campo(campo, valor):
     return cliente_a_dict(fila)
 
 
-
-
-
-
-    
-
-
 def crear_cliente(nombre, telefono, correo):
     nombre = limpiar_nombre(nombre)
     if not nombre:
@@ -259,17 +209,6 @@ def crear_cliente(nombre, telefono, correo):
     }
     
 
-
-
-
-
-
-
-
-
-
-
-
 def buscar_clientes(texto):
     dato = limpiar_texto(texto).casefold()
 
@@ -295,17 +234,6 @@ def buscar_clientes(texto):
     return [cliente_a_dict(fila) for fila in filas]
 
 
-
-
-
-
-
-
-
-
-
-
-
 def obtener_nombre_cliente(id_cliente):
     conn = db.conectar()
     try:
@@ -321,24 +249,7 @@ def obtener_nombre_cliente(id_cliente):
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 #FUNCIONES PARA EQUIPOS:
-
 
 def leer_bitacora(conn, id_equipo):
     filas = conn.execute(
@@ -363,19 +274,6 @@ def equipo_a_dict(conn, fila):
         "estado": fila["estado"],
         "bitacora": leer_bitacora(conn, fila["id"]),
     }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 def crear_equipo(id_cliente, nombre, marca, modelo, observacion=""):
@@ -417,36 +315,6 @@ def crear_equipo(id_cliente, nombre, marca, modelo, observacion=""):
     return buscar_equipo_por_id(id_equipo)         
 
 
-    
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 def buscar_equipo_por_id(id_equipo):
     conn = db.conectar()
     try:
@@ -459,45 +327,6 @@ def buscar_equipo_por_id(id_equipo):
         return equipo_a_dict(conn, fila)
     finally:
         conn.close()
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 def registrar_observacion(id_equipo, observacion):
@@ -527,21 +356,6 @@ def registrar_observacion(id_equipo, observacion):
         conn.close()
 
     return buscar_equipo_por_id(id_equipo)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 def cambiar_estado(id_equipo, nuevo_estado):
@@ -579,28 +393,6 @@ def cambiar_estado(id_equipo, nuevo_estado):
     return buscar_equipo_por_id(id_equipo)
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 def buscar_equipos(texto):
     dato = limpiar_texto(texto).casefold()
 
@@ -626,27 +418,6 @@ def buscar_equipos(texto):
         return [equipo_a_dict(conn, fila) for fila in filas]
     finally:
         conn.close()
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 def obtener_bitacora(id_equipo):
