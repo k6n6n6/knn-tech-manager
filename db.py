@@ -1,5 +1,6 @@
 import sqlite3 as sql
 from pathlib import Path
+from texto import sin_acentos
 
 
 # La base vive SIEMPRE junto a este archivo, sin importar desde que
@@ -14,6 +15,7 @@ def conectar():
     conn = sql.connect(RUTA_DB)
     conn.execute("PRAGMA foreign_keys = ON")
     conn.row_factory = sql.Row
+    conn.create_function("sin_acentos", 1, sin_acentos)
     return conn
 
 

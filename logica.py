@@ -1,5 +1,6 @@
 import sqlite3
 from datetime import datetime
+from texto import sin_acentos
 
 import phonenumbers
 
@@ -210,7 +211,7 @@ def crear_cliente(nombre, telefono, correo):
     
 
 def buscar_clientes(texto):
-    dato = limpiar_texto(texto).casefold()
+    dato = sin_acentos(limpiar_texto(texto))
 
     if not dato:
         raise ValueError("Debe ingresar un dato para buscar")
@@ -222,9 +223,9 @@ def buscar_clientes(texto):
         filas = conn.execute(
             """SELECT id, nombre, telefono, correo FROM clientes
             WHERE CAST(id AS TEXT) LIKE ?
-                OR lower(nombre) LIKE ?
-                OR lower(telefono) LIKE ?
-                OR lower(correo) LIKE ?
+                OR sin_acentos(nombre) LIKE ?
+                OR sin_acentos(telefono) LIKE ?
+                OR sin_acentos(correo) LIKE ?
             ORDER BY id""",
             (patron, patron, patron, patron),
         ).fetchall()
@@ -394,7 +395,7 @@ def cambiar_estado(id_equipo, nuevo_estado):
 
 
 def buscar_equipos(texto):
-    dato = limpiar_texto(texto).casefold()
+    dato = sin_acentos(limpiar_texto(texto))
 
     if not dato:
         raise ValueError("Debe ingresar un dato para buscar")
@@ -407,11 +408,11 @@ def buscar_equipos(texto):
             """SELECT e.* FROM equipos e
             JOIN clientes c ON c.id = e.id_cliente
             WHERE CAST(e.id AS TEXT) LIKE ?
-                OR lower(e.nombre) LIKE ?
-                OR lower(e.marca) LIKE ?
-                OR lower(e.modelo) LIKE ?
-                OR lower(e.estado) LIKE ?
-                OR lower(c.nombre) LIKE ?
+                OR sin_acentos(e.nombre) LIKE ?
+                OR sin_acentos(e.marca) LIKE ?
+                OR sin_acentos(e.modelo) LIKE ?
+                OR sin_acentos(e.estado) LIKE ?
+                OR sin_acentos(c.nombre) LIKE ?
             ORDER BY e.id""",
             (patron, patron, patron, patron, patron, patron),
         ).fetchall()
