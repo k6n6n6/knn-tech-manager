@@ -260,7 +260,7 @@ def main():
     logica.cargar_datos()
 
     while True:
-        print("\n====== knn. TECH MANAGER ======")
+        print("\n====== knn. TECH-MANAGER ======")
         print("1. Agregar cliente")
         print("2. Listar clientes")
         print("3. Buscar cliente")

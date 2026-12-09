@@ -5,7 +5,7 @@ from texto import sin_acentos
 
 # La base vive SIEMPRE junto a este archivo, sin importar desde que
 # carpeta se ejecute el programa. Con una ruta relativa, correr
-# "python knn.TECH_MANAGER/knn-manager.py" desde otra carpeta crearia
+# "python knn-tech-manager/knn-manager.py" desde otra carpeta crearia
 # una segunda base vacia y pareceria que se perdieron los datos.
 NOMBRE_DB = "knnDB.db"
 RUTA_DB = Path(__file__).resolve().parent / NOMBRE_DB

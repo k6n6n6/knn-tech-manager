@@ -1,4 +1,4 @@
-# knn.TECH MANAGER
+# knn.TECH-MANAGER
 
 Sistema de gestión para taller de reparación de equipos, escrito en **Python** sobre **SQLite** y operado desde una interfaz de consola.
 
@@ -72,8 +72,8 @@ La única dependencia externa es [`phonenumbers`](https://pypi.org/project/phone
 ## Instalación
 
 ```bash
-git clone https://github.com/k6n6n6/knn.TECH_MANAGER.git
-cd knn.TECH_MANAGER
+git clone https://github.com/k6n6n6/knn-tech-manager.git
+cd knn-tech-manager
 
 python -m venv .venv
 source .venv/bin/activate        # Linux / macOS
@@ -97,7 +97,7 @@ La base de datos (`knnDB.db`) se crea automáticamente junto al código en la pr
 ## Arquitectura
 
 ```
-knn.TECH_MANAGER/
+knn-tech-manager/
 ├── knn-manager.py    # interfaz: menú, entradas y salida por pantalla
 ├── logica.py         # reglas de negocio y consultas SQL
 ├── db.py             # conexión, PRAGMA y creación del esquema
