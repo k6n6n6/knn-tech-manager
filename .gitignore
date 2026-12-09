@@ -2,3 +2,8 @@ __pycache__/
 *.pyc
 *.db
 *.sqlite3
+prueba.py
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
