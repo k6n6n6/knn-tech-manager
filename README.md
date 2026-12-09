@@ -14,7 +14,7 @@ Permite registrar clientes y sus equipos, seguir el ciclo de reparaci√≥n a trav√
 ## Demo
 
 ```
-====== knn. TECH MANAGER ======
+====== knn. TECH-MANAGER ======
 1. Agregar cliente
 2. Listar clientes
 3. Buscar cliente
